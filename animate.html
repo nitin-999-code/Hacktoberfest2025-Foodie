@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CSS Animation — Hello, World!</title>
+<style>
+  :root{
+    --bg1: #0f172a;
+    --bg2: #071029;
+    --accent-a: #7c3aed;
+    --accent-b: #06b6d4;
+    --glass: rgba(255,255,255,0.06);
+    --text: #e6eef8;
+  }
+
+  /* page layout */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    display:grid;
+    place-items:center;
+    background: radial-gradient(1200px 600px at 10% 10%, rgba(12,34,63,0.6), transparent 10%),
+                radial-gradient(1000px 500px at 90% 90%, rgba(7,16,41,0.6), transparent 12%),
+                linear-gradient(180deg,var(--bg1),var(--bg2));
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    padding:40px;
+    overflow:hidden;
+  }
+
+  /* scene container */
+  .stage{
+    width:min(950px, 93vw);
+    height:min(560px, 72vh);
+    border-radius:24px;
+    padding:36px;
+    position:relative;
+    display:flex;
+    gap:28px;
+    align-items:center;
+    justify-content:space-between;
+    background: linear-gradient(135deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    box-shadow: 0 10px 30px rgba(2,6,23,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+    backdrop-filter: blur(6px) saturate(1.05);
+    overflow:visible;
+  }
+
+  /* left: animated blob + particles */
+  .left{
+    flex:1;
+    min-width:320px;
+    height:100%;
+    display:grid;
+    place-items:center;
+    position:relative;
+  }
+
+  /* morphing gradient blob */
+  .blob{
+    width:360px;
+    height:360px;
+    border-radius:50%;
+    background: linear-gradient(135deg, var(--accent-a), var(--accent-b));
+    position:relative;
+    filter: drop-shadow(0 20px 40px rgba(7,12,23,0.6));
+    transform-origin:center;
+    animation: float 6s ease-in-out infinite;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+
+  /* soft shape morph - created via multiple layered pseudo-elements */
+  .blob::before,
+  .blob::after{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    mix-blend-mode:screen;
+    opacity:.85;
+    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.12), transparent 12%),
+                linear-gradient(135deg, rgba(255,255,255,0.06), transparent 40%);
+    animation: morph 8s ease-in-out infinite;
+  }
+  .blob::after{
+    filter: blur(36px);
+    opacity:.6;
+    animation-duration:10s;
+  }
+
+  /* inner glossy highlight */
+  .blob .shine{
+    width:70%;
+    height:70%;
+    border-radius:45%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.03));
+    transform: rotate(-12deg) translateY(-6%);
+    mix-blend-mode:overlay;
+    animation: wobble 7s ease-in-out infinite;
+  }
+
+  /* small floating particles */
+  .particle{
+    position:absolute;
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.06);
+    box-shadow: 0 0 12px rgba(96,165,250,0.08);
+    animation: dust linear infinite;
+    opacity:.95;
+  }
+  /* position and speed variants */
+  .p1{left:8%; top:12%; transform:scale(.9); animation-duration:10s; animation-delay:-1s;}
+  .p2{left:22%; top:72%; transform:scale(.6); animation-duration:14s; animation-delay:-3s;}
+  .p3{left:62%; top:6%; transform:scale(.5); animation-duration:12s; animation-delay:-5s;}
+  .p4{left:78%; top:66%; transform:scale(.8); animation-duration:18s; animation-delay:-2s;}
+
+  /* right: content card */
+  .card{
+    width:420px;
+    height:420px;
+    border-radius:20px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    padding:28px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:18px;
+    box-shadow: 0 8px 30px rgba(2,6,23,0.45);
+    position:relative;
+    overflow:hidden;
+  }
+
+  .title{
+    font-size:clamp(22px, 3.2vw, 28px);
+    font-weight:700;
+    letter-spacing:-0.02em;
+    display:flex;
+    gap:12px;
+    align-items:center;
+  }
+
+  /* hello world animated text (wave + shine) */
+  .hello{
+    font-size: clamp(28px, 4.6vw, 46px);
+    font-weight:800;
+    line-height:1;
+    letter-spacing:-0.02em;
+    color:transparent;
+    -webkit-text-stroke: 0.6px rgba(255,255,255,0.06);
+    background: linear-gradient(90deg, #fff, rgba(255,255,255,0.55));
+    -webkit-background-clip: text;
+    background-clip:text;
+    position:relative;
+  }
+
+  .hello span{
+    display:inline-block;
+    animation: wave 1.6s ease-in-out infinite;
+  }
+  /* stagger each letter */
+  .hello span:nth-child(1){animation-delay:0s}
+  .hello span:nth-child(2){animation-delay:.05s}
+  .hello span:nth-child(3){animation-delay:.1s}
+  .hello span:nth-child(4){animation-delay:.15s}
+  .hello span:nth-child(5){animation-delay:.2s}
+  .hello span:nth-child(6){animation-delay:.25s}
+  .hello span:nth-child(7){animation-delay:.3s}
+  .hello span:nth-child(8){animation-delay:.35s}
+  .hello span:nth-child(9){animation-delay:.4s}
+  .hello span:nth-child(10){animation-delay:.45s}
+  .hello span:nth-child(11){animation-delay:.5s}
+  .hello span:nth-child(12){animation-delay:.55s}
+  .hello span:nth-child(13){animation-delay:.6s}
+
+  .sub{
+    color:rgba(230,238,248,0.75);
+    font-size:14px;
+    line-height:1.45;
+    max-width:360px;
+  }
+
+  /* neon button */
+  .btn{
+    margin-top:8px;
+    display:inline-grid;
+    place-items:center;
+    padding:12px 18px;
+    border-radius:12px;
+    font-weight:600;
+    cursor:pointer;
+    border:1px solid rgba(255,255,255,0.06);
+    background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    transition:transform .18s ease, box-shadow .18s ease;
+    box-shadow: 0 6px 18px rgba(124,58,237,0.08), 0 2px 6px rgba(6,182,212,0.04);
+  }
+  .btn:hover{transform:translateY(-4px); box-shadow: 0 12px 40px rgba(124,58,237,0.12), 0 6px 18px rgba(6,182,212,0.06);}
+
+  /* small footer badges */
+  .meta{
+    position:absolute;
+    bottom:12px;
+    left:28px;
+    display:flex;
+    gap:10px;
+    font-size:12px;
+    color:rgba(230,238,248,0.6);
+  }
+  .badge{
+    padding:8px 10px;
+    border-radius:999px;
+    background:var(--glass);
+    border:1px solid rgba(255,255,255,0.02);
+  }
+
+  /* KEYFRAMES */
+  @keyframes float{
+    0%{transform:translateY(0) rotate(-2deg) scale(1)}
+    50%{transform:translateY(-22px) rotate(3deg) scale(1.02)}
+    100%{transform:translateY(0) rotate(-2deg) scale(1)}
+  }
+  @keyframes morph{
+    0% { border-radius: 48% 52% 46% 54% / 48% 42% 58% 52%; transform: scale(1) translate(0,0) rotate(0deg) }
+    25%{ border-radius: 58% 42% 64% 36% / 50% 60% 40% 50%; transform: scale(1.05) translate(-6px, 6px) rotate(6deg)}
+    50%{ border-radius: 48% 52% 46% 54% / 52% 42% 58% 48%; transform: scale(.98) translate(6px, -8px) rotate(-6deg)}
+    75%{ border-radius: 40% 60% 48% 52% / 40% 66% 34% 60%; transform: scale(1.02) translate(8px, 4px) rotate(4deg)}
+    100%{ border-radius: 48% 52% 46% 54% / 48% 42% 58% 52%; transform: scale(1) translate(0,0) rotate(0deg)}
+  }
+  @keyframes wobble{
+    0%{transform: rotate(-12deg) translateY(-6%)}
+    50%{transform: rotate(-8deg) translateY(-8%)}
+    100%{transform: rotate(-12deg) translateY(-6%)}
+  }
+  @keyframes dust{
+    0%{transform:translateY(0) translateX(0)}
+    50%{transform:translateY(-22px) translateX(6px) scale(1.05)}
+    100%{transform:translateY(0) translateX(0)}
+  }
+  @keyframes wave{
+    0%{transform:translateY(0); opacity:1}
+    50%{transform:translateY(-8px) rotate(-1deg); opacity:1}
+    100%{transform:translateY(0); opacity:1}
+  }
+
+  /* responsive tweaks */
+  @media (max-width:880px){
+    .stage{flex-direction:column; height:auto; padding:24px; gap:20px}
+    .card{width:100%; height:360px}
+    .left{width:100%; min-width:auto; height:360px}
+    .blob{width:280px; height:280px}
+  }
+</style>
+</head>
+<body>
+  <div class="stage" role="main" aria-label="Animated demo">
+    <div class="left" aria-hidden="true">
+      <div class="blob" title="morphing blob">
+        <div class="shine" aria-hidden="true"></div>
+      </div>
+
+      <!-- decorative soft particles -->
+      <div class="particle p1"></div>
+      <div class="particle p2"></div>
+      <div class="particle p3"></div>
+      <div class="particle p4"></div>
+    </div>
+
+    <div class="card">
+      <div class="title">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+          <rect x="2" y="2" width="20" height="20" rx="6" stroke="url(#g)" stroke-width="1.6" fill="rgba(255,255,255,0.02)"/>
+          <path d="M7 12h10M7 8h10M7 16h6" stroke="url(#g)" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <div>CSS Animation Demo</div>
+      </div>
+
+      <div class="hello" aria-live="polite" aria-atomic="true" title="Hello World animation">
+        <!-- each letter wrapped for wave animation -->
+        <span>H</span><span>e</span><span>l</span><span>l</span><span>o</span>
+        <span>,</span>&nbsp;
+        <span>W</span><span>o</span><span>r</span><span>l</span><span>d</span><span>!</span>
+      </div>
+
+      <div class="sub">
+        A simple, single-file <strong>HTML + CSS</strong> animated scene: morphing gradient blob, floating particles, and a letter-wave greeting. No JavaScript required — tweak colors, size, or the keyframes to make it yours.
+      </div>
+
+      <button class="btn" onclick="alert('This demo is CSS-only — button is just for fun 😉')">Try me</button>
+
+      <div class="meta">
+        <div class="badge">Pure CSS</div>
+        <div class="badge">Responsive</div>
+        <div class="badge">No external libs</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- tiny inline script is only for demo button — remove if truly zero-JS desired -->
+</body>
+</html>
